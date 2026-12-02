@@ -140,7 +140,7 @@ button:focus-visible{outline:2px solid #2b5bd7;outline-offset:2px}
 /* full-screen camera: viewfinder window takes the old roll slot, TEX moves up beside the dial */
 .full .vthumb{display:none!important}
 .full .fsock,.full .flbl{display:none!important}
-.full .vwlbl{display:block;left:auto!important;right:96px;bottom:178px!important}
+.full .vwlbl{display:block;left:auto!important;right:27px;bottom:226px!important;width:56px;text-align:center}
 .full .vwin{display:block;position:absolute;right:27px;bottom:146px;width:56px;height:72px;border-radius:11px;padding:5px;z-index:3;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 40%,rgba(255,255,255,.12)),var(--m-spun) center/180% 180%,#bdbdb9;
   box-shadow:inset 0 3px 5px rgba(0,0,0,.42),inset 0 1px 1px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(0,0,0,.18);transition:filter .08s}
@@ -205,19 +205,21 @@ body.full #app{border-radius:0}
 .body .rearlbl{left:26px;bottom:208px}
 .body .frontlbl{left:66px;bottom:208px}
 .body .dialring{right:auto;left:50%;margin-left:-75px;bottom:60px}
-.zoom{position:absolute;left:30px;bottom:34px;width:60px;height:158px;border-radius:14px;touch-action:none;cursor:ns-resize;
-  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.05) 30%,rgba(255,255,255,.1)),#a9a9a5;
+.zoom{position:absolute;left:30px;bottom:38px;width:60px;height:136px;border-radius:14px;touch-action:none;cursor:ns-resize;
+  background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.18) 30%,rgba(0,0,0,.1)),#77776f;
   box-shadow:inset 0 3px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(0,0,0,.18)}
-.zt{left:96px;bottom:178px}.zw{left:94px;bottom:40px}
+.zt,.zw{left:30px;width:60px;text-align:center;font:600 14px/1 Geist,sans-serif;letter-spacing:0}
+.zt{bottom:184px}.zw{bottom:18px}
 /* thumbwheel: a ridged cylinder seen edge-on; ridges roll past as it turns, shading sells the curve */
-.wheel{position:absolute;left:7px;right:7px;top:6px;bottom:6px;border-radius:9px;overflow:hidden;
-  background:repeating-linear-gradient(180deg,#f4f4f2 0 2px,#cfcfcb 2px 5px,#8f8f8a 5px 7px,#b9b9b5 7px 9px) 0 var(--wo,0px)/100% 9px;
-  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.35)}
-.wheel::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(20,20,20,.82) 0,rgba(40,40,40,.38) 14%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.08) 62%,rgba(40,40,40,.4) 86%,rgba(20,20,20,.85) 100%),
-             linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,0) 22%,rgba(255,255,255,.18) 50%,rgba(0,0,0,0) 78%,rgba(0,0,0,.3))}
+.wheel{position:absolute;left:4px;right:4px;top:-5px;bottom:-5px;border-radius:13px;
+  background:linear-gradient(90deg,#5d5d59 0,#a3a39e 4%,#ededeb 9%,#c9c9c5 13%,#7d7d78 16.5%,#2b2b29 17.5%,transparent 17.5%,transparent 82.5%,#2b2b29 82.5%,#7d7d78 83.5%,#c9c9c5 87%,#ededeb 91%,#a3a39e 96%,#5d5d59 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.35),3px 9px 10px rgba(0,0,0,.45),1px 3px 3px rgba(0,0,0,.3)}
+.wheel::before{content:"";position:absolute;left:17.5%;right:17.5%;top:0;bottom:0;
+  background:repeating-linear-gradient(180deg,#f6f6f4 0 2px,#d2d2ce 2px 5px,#8c8c87 5px 7px,#b9b9b5 7px 9px) 0 var(--wo,0px)/100% 9px}
+.wheel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(15,15,15,.85) 0,rgba(40,40,40,.4) 13%,rgba(255,255,255,.1) 36%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.08) 64%,rgba(40,40,40,.42) 87%,rgba(15,15,15,.88) 100%)}
 .zoom:focus-visible{outline:2px solid #2b5bd7;outline-offset:3px}
-.zlbl{left:30px;bottom:16px;width:60px;text-align:center}
+.zlbl{display:none}
 .dp{position:absolute;width:46px;height:40px;z-index:2;-webkit-tap-highlight-color:transparent;border-radius:50%}
 .dp.up{left:52px;top:0}.dp.dn{left:52px;bottom:0}.dp.lf{left:0;top:55px;width:40px;height:46px}.dp.rt{right:0;top:55px;width:40px;height:46px}
 .di{position:absolute;color:#585855;display:flex;align-items:center;gap:1px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
@@ -227,6 +229,7 @@ body.full #app{border-radius:0}
 #dial{transition:transform .12s}
 .fsock{left:auto!important;right:22px;bottom:150px}
 .lsock{left:auto!important;right:22px;bottom:38px}
+.flbl,.llbl{display:none}
 .flbl{left:auto!important;right:96px;bottom:178px}
 .llbl{left:auto!important;right:96px;bottom:66px}
 #flashBtn.on svg{stroke:#2b2a27;fill:rgba(255,214,90,.65)}
@@ -318,7 +321,7 @@ body.full #app{border-radius:0}
       <button class="slide" id="flipBtn" aria-label="Switch between back and front camera"><span class="knob"></span></button>
       <span class="prt rearlbl">REAR</span><span class="prt frontlbl">FRONT</span>
       <div class="zoom" id="zoom" role="slider" aria-label="Zoom wheel" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0"><div class="wheel" id="wheel"></div></div>
-      <span class="prt zt">T</span><span class="prt zw">W</span>
+      <span class="prt zt">+</span><span class="prt zw">−</span>
       <span class="lbl zlbl">ZOOM</span>
       <div class="dialring" id="dial">
         <i class="tick" style="left:72.5px;top:11px"></i><i class="tick" style="left:72.5px;bottom:11px"></i><i class="tick" style="left:11px;top:72.5px"></i><i class="tick" style="right:11px;top:72.5px"></i>
