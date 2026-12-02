@@ -211,13 +211,9 @@ body.full #app{border-radius:0}
 .zt,.zw{left:30px;width:60px;text-align:center;font:600 14px/1 Geist,sans-serif;letter-spacing:0}
 .zt{bottom:184px}.zw{bottom:18px}
 /* thumbwheel: a ridged cylinder seen edge-on; ridges roll past as it turns, shading sells the curve */
-.wheel{position:absolute;left:4px;right:4px;top:-5px;bottom:-5px;border-radius:13px;
-  background:linear-gradient(90deg,#5d5d59 0,#a3a39e 4%,#ededeb 9%,#c9c9c5 13%,#7d7d78 16.5%,#2b2b29 17.5%,transparent 17.5%,transparent 82.5%,#2b2b29 82.5%,#7d7d78 83.5%,#c9c9c5 87%,#ededeb 91%,#a3a39e 96%,#5d5d59 100%);
-  box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.35),3px 9px 10px rgba(0,0,0,.45),1px 3px 3px rgba(0,0,0,.3)}
-.wheel::before{content:"";position:absolute;left:17.5%;right:17.5%;top:0;bottom:0;
-  background:repeating-linear-gradient(180deg,#f6f6f4 0 2px,#d2d2ce 2px 5px,#8c8c87 5px 7px,#b9b9b5 7px 9px) 0 var(--wo,0px)/100% 9px}
-.wheel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(15,15,15,.85) 0,rgba(40,40,40,.4) 13%,rgba(255,255,255,.1) 36%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.08) 64%,rgba(40,40,40,.42) 87%,rgba(15,15,15,.88) 100%)}
+.wheel{position:absolute;left:3px;right:3px;top:-4px;bottom:-4px;border-radius:7px;overflow:hidden;background:#d8d8d5;
+  box-shadow:0 0 0 1px rgba(0,0,0,.28),2px 8px 9px rgba(0,0,0,.38),1px 2px 3px rgba(0,0,0,.25)}
+.wheel canvas{display:block;width:100%;height:100%}
 .zoom:focus-visible{outline:2px solid #2b5bd7;outline-offset:3px}
 .zlbl{display:none}
 .dp{position:absolute;width:46px;height:40px;z-index:2;-webkit-tap-highlight-color:transparent;border-radius:50%}
@@ -320,7 +316,7 @@ body.full #app{border-radius:0}
       </div>
       <button class="slide" id="flipBtn" aria-label="Switch between back and front camera"><span class="knob"></span></button>
       <span class="prt rearlbl">REAR</span><span class="prt frontlbl">FRONT</span>
-      <div class="zoom" id="zoom" role="slider" aria-label="Zoom wheel" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0"><div class="wheel" id="wheel"></div></div>
+      <div class="zoom" id="zoom" role="slider" aria-label="Zoom wheel" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0"><div class="wheel" id="wheel"><canvas id="wheelCv"></canvas></div></div>
       <span class="prt zt">+</span><span class="prt zw">−</span>
       <span class="lbl zlbl">ZOOM</span>
       <div class="dialring" id="dial">
@@ -1027,11 +1023,32 @@ function setZoom(z, quiet) {
   if (cam.nativeZoom && tr) { const c = tr.getCapabilities(); tr.applyConstraints({ advanced: [{ zoom: c.zoom.min + (c.zoom.max - c.zoom.min) * (z - 1) / 3 }] }).catch(() => {}); }
   applyView(); if (!quiet) osd(`ZOOM ${z.toFixed(1)}×`);
 }
+function drawWheel(off) {
+  const cv = $('wheelCv'), dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+  if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'), R = H / 2, rim = Math.round(W * .13), per = 7 * dpr, ph0 = off * dpr / per;
+  const flute = p => p < .1 ? .74 : p < .26 ? 1.0 : p < .46 ? .84 : p < .58 ? .55 : p < .7 ? .22 : p < .8 ? .5 : .68;   // highlight, face, groove
+  for (let y = 0; y < H; y++) {
+    const t = (y + .5 - R) / R, phi = Math.asin(Math.max(-1, Math.min(1, t)));            // angle round the cylinder
+    const light = .5 + .5 * Math.cos(phi + .38), spec = Math.pow(Math.max(0, Math.cos(phi + .45)), 28) * .25;
+    const arc = phi * R / per + ph0, p = arc - Math.floor(arc);                               // flutes bunch up toward the edges
+    const v = Math.min(1, flute(p) * light + spec), c = Math.round(78 + v * 172);
+    g.fillStyle = `rgb(${c},${c},${c + 1})`; g.fillRect(rim, y, W - 2 * rim, 1);
+    const rv = Math.min(1, (.55 + .45 * Math.cos(phi + .3)) * .9 + Math.pow(Math.max(0, Math.cos(phi + .5)), 14) * .35), rc = Math.round(120 + rv * 135);
+    g.fillStyle = `rgb(${rc},${rc},${rc + 2})`; g.fillRect(0, y, rim, 1); g.fillRect(W - rim, y, rim, 1);
+  }
+  const lg = g.createLinearGradient(0, 0, W, 0);                                             // rim bevels + rounded flute ends
+  lg.addColorStop(0, 'rgba(0,0,0,.35)'); lg.addColorStop(.035, 'rgba(255,255,255,.35)'); lg.addColorStop(.09, 'rgba(255,255,255,0)'); lg.addColorStop(.125, 'rgba(0,0,0,.28)');
+  lg.addColorStop(.135, 'rgba(0,0,0,.45)'); lg.addColorStop(.16, 'rgba(0,0,0,.12)'); lg.addColorStop(.2, 'rgba(0,0,0,0)'); lg.addColorStop(.8, 'rgba(0,0,0,0)');
+  lg.addColorStop(.84, 'rgba(0,0,0,.12)'); lg.addColorStop(.865, 'rgba(0,0,0,.45)'); lg.addColorStop(.875, 'rgba(0,0,0,.28)'); lg.addColorStop(.91, 'rgba(255,255,255,0)');
+  lg.addColorStop(.965, 'rgba(255,255,255,.35)'); lg.addColorStop(1, 'rgba(0,0,0,.35)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+}
 { // thumbwheel: roll it up to zoom in, down to zoom out; it clicks on every notch
   const zr = $('zoom'), wh = $('wheel'); let on = false, ly = 0, off = 0, notch = 0;
   const roll = dy => {                                      // dy in screen px (negative = rolled up)
-    const before = Math.floor(off / 9); off += dy; wh.style.setProperty('--wo', off + 'px');
-    if (Math.floor(off / 9) !== before) SFX.tick();
+    const before = Math.floor(off / 7); off += dy; drawWheel(off);
+    if (Math.floor(off / 7) !== before) SFX.tick();
     const z = cam.zoom - dy * .02; if ((z <= 1 && cam.zoom === 1) || (z >= 4 && cam.zoom === 4)) return; setZoom(z);
   };
   zr.addEventListener('pointerdown', e => { on = true; ly = e.clientY; zr.setPointerCapture(e.pointerId); });
@@ -1039,6 +1056,7 @@ function setZoom(z, quiet) {
   zr.addEventListener('pointerup', () => on = false); zr.addEventListener('pointercancel', () => on = false);
   zr.addEventListener('wheel', e => { e.preventDefault(); roll(e.deltaY * .35); }, { passive: false });
   zr.addEventListener('keydown', e => { if (e.key === 'ArrowUp') roll(-25); if (e.key === 'ArrowDown') roll(25); });
+  requestAnimationFrame(() => drawWheel(0)); addEventListener('resize', () => drawWheel(off));
 }
 // dial: the ring tips toward the side you press, like a real four-way pad
 $('dial').addEventListener('click', e => {
