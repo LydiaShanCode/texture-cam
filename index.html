@@ -116,9 +116,12 @@ button:focus-visible{outline:2px solid #2b5bd7;outline-offset:2px}
 .frame::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:9px;background:linear-gradient(150deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,0) 35%,rgba(0,0,0,0) 62%,rgba(0,0,0,.14) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .bezel{position:absolute;left:14px;right:14px;top:14px;bottom:54px;border-radius:7px;background:#0d0d0d;box-shadow:inset 0 0 0 2px #2a2a2a,0 0 0 2px #9d9d99,0 0 0 3px rgba(255,255,255,.8)}
 .lcd{position:absolute;left:8px;top:8px;right:8px;bottom:8px;border-radius:3px;overflow:hidden;background:#121412}
-.lcd.texmode video,.lcd.texmode .still{filter:grayscale(1) contrast(1.75) brightness(1.08)}
-.lcd .ro span.texro{position:static;display:none}
-.lcd.texmode .ro span.texro{display:inline}
+.lcd .ro span.flags{position:static;margin-right:10px}
+.lcd .osd{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:4;font:22px/1 VT323,monospace;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px 3px;border-radius:4px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.lcd .osd.on{opacity:1}
+.lcd video{transform-origin:50% 50%}
+.scrflash{position:absolute;inset:0;z-index:80;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
+.scrflash.on{opacity:1}
 .key.on{transform:translateY(-3px)}
 .key.on svg{stroke:#2b2a27}
 .lcd video,.lcd .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
@@ -136,16 +139,12 @@ button:focus-visible{outline:2px solid #2b5bd7;outline-offset:2px}
 .vwin,.vwlbl{display:none}
 /* full-screen camera: viewfinder window takes the old roll slot, TEX moves up beside the dial */
 .full .vthumb{display:none!important}
-.full .vwlbl{display:block;bottom:86px!important}
-.full #texLbl,.full #texSock{display:none!important}
-.full .slide{left:auto;right:26px;bottom:238px}
-.full .rearlbl{left:auto!important;right:66px;bottom:218px!important}
-.full .frontlbl{left:auto!important;right:24px;bottom:218px!important}
-.full .vwin{display:block;position:absolute;left:86px;bottom:40px;width:68px;height:88px;border-radius:12px;padding:6px;-webkit-tap-highlight-color:transparent;
+.full .brand{visibility:hidden}
+.full .vwin{display:block;position:absolute;left:50%;margin-left:-19px;bottom:273px;width:38px;height:48px;border-radius:8px;padding:4px;z-index:3;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 40%,rgba(255,255,255,.12)),var(--m-spun) center/180% 180%,#bdbdb9;
   box-shadow:inset 0 3px 5px rgba(0,0,0,.42),inset 0 1px 1px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(0,0,0,.18);transition:filter .08s}
 .full .vwin:active{filter:brightness(.92)}
-.full .vwin .glass{position:absolute;inset:6px;border-radius:7px;background:#111 center/cover no-repeat;overflow:hidden;
+.full .vwin .glass{position:absolute;inset:4px;border-radius:5px;background:#111 center/cover no-repeat;overflow:hidden;
   box-shadow:inset 0 0 0 2px #1b1b1b,inset 0 4px 8px rgba(0,0,0,.8),inset 0 -1px 2px rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.35)}
 .full .vwin .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.08) 34%,transparent 35%,transparent 70%,rgba(255,255,255,.06) 100%)}
@@ -199,7 +198,34 @@ body.full #app{border-radius:0}
 .vf{position:absolute;left:300px;top:522px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#5b5f63,#14161a 58%,#050607);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 4px #ececea,0 0 0 5px #b2b2ad,0 0 0 7px #d9d9d6,0 1px 0 7px #fff,0 3px 0 7px #9b9b96,0 6px 8px 7px rgba(0,0,0,.25)}
 .vf::after{content:"";position:absolute;left:11px;top:9px;width:12px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transform:rotate(-25deg)}
-.dots{position:absolute;right:27px;bottom:31px;width:44px;height:44px}
+.dots{display:none}
+/* control layout: REAR/FRONT + ZOOM lever on the left, dial (exposure ± / texture ↔ image) in the middle, FLASH + LOAD on the right */
+.body .slide{left:26px;bottom:228px}
+.body .rearlbl{left:26px;bottom:208px}
+.body .frontlbl{left:66px;bottom:208px}
+.body .dialring{right:auto;left:50%;margin-left:-75px;bottom:60px}
+.zoom{position:absolute;left:30px;bottom:34px;width:60px;height:158px;border-radius:14px;touch-action:none;cursor:ns-resize;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.05) 30%,rgba(255,255,255,.1)),#a9a9a5;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(0,0,0,.18)}
+.zoom .zt,.zoom .zw{position:absolute;left:0;right:0;text-align:center;font:600 9px/1 Geist,sans-serif;color:#3f3f3c;opacity:.55;pointer-events:none}
+.zoom .zt{top:7px}.zoom .zw{bottom:6px}
+.zknob{position:absolute;left:4px;right:4px;height:54px;top:96px;border-radius:10px;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.2) 0 1.5px,rgba(255,255,255,.55) 1.5px 3px,transparent 3px 7px),linear-gradient(90deg,#c9c9c5,#f7f7f5 40%,#d4d4d0 70%,#a9a9a4);
+  box-shadow:inset 0 1px 0 #fff,0 1px 0 #9a9a95,0 2px 0 #8a8a85,0 3px 1px #77776f,0 5px 6px rgba(0,0,0,.35)}
+.zoom:focus-visible{outline:2px solid #2b5bd7;outline-offset:3px}
+.zlbl{left:30px;bottom:16px;width:60px;text-align:center}
+.dp{position:absolute;width:46px;height:40px;z-index:2;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.dp.up{left:52px;top:0}.dp.dn{left:52px;bottom:0}.dp.lf{left:0;top:55px;width:40px;height:46px}.dp.rt{right:0;top:55px;width:40px;height:46px}
+.di{position:absolute;color:#585855;display:flex;align-items:center;gap:1px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
+.di svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.di b{font:700 11px/1 Geist,sans-serif}
+.di.up{top:-24px;left:64px}.di.dn{bottom:-24px;left:64px}.di.lf{left:-25px;top:67px}.di.rt{right:-25px;top:67px}
+#dial{transition:transform .12s}
+.fsock{left:auto!important;right:22px;bottom:150px}
+.lsock{left:auto!important;right:22px;bottom:38px}
+.flbl{left:auto!important;right:96px;bottom:178px}
+.llbl{left:auto!important;right:96px;bottom:66px}
+#flashBtn.on svg{stroke:#2b2a27;fill:rgba(255,214,90,.65)}
 .dots i{position:absolute;width:5px;height:5px;border-radius:50%;background:#3d3d3a;box-shadow:inset 0 1px 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.8)}
 .sock{position:absolute;width:66px;height:66px;border-radius:50%;background:var(--m-spun) center/100% 100% no-repeat;box-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 1px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.14)}
 .sock::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#2e2e2c;box-shadow:inset 0 2px 3px rgba(0,0,0,.75)}
@@ -270,13 +296,14 @@ body.full #app{border-radius:0}
             <div class="focus" id="focus" hidden></div>
             <div class="ro" aria-hidden="true">
               <span style="left:0;top:0" id="roCount">00/99</span>
-              <span style="right:0;top:0"><span class="texro">TEX&nbsp;&nbsp;</span>▮▮▮▯</span>
+              <span style="right:0;top:0"><span class="flags" id="flags"></span>▮▮▮▯</span>
               <span style="left:0;bottom:0" id="roDate"></span>
               <span style="right:0;bottom:0" id="roTime"></span>
             </div>
             <div class="msg" id="lcdMsg">Tap to switch on the camera</div>
             <button class="startbtn" id="startBtn" aria-label="Start camera"></button>
             <div class="flash" id="flash"></div>
+            <div class="osd" id="osd"></div>
             <button class="vthumb" id="vthumb" aria-label="Open gallery"></button>
           </div>
         </div>
@@ -284,23 +311,25 @@ body.full #app{border-radius:0}
         <div class="brand" aria-hidden="true"><span>💫</span></div>
         <div class="model" aria-hidden="true">TEXTURA 1.3</div>
       </div>
-      <span class="lbl" style="left:24px;bottom:202px">LOAD</span>
-      <div class="sock" style="left:87px;bottom:174px"><button class="key" id="loadBtn" aria-label="Load a photo"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4"/><path d="M5 15v3a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-3"/></svg></button></div>
       <button class="slide" id="flipBtn" aria-label="Switch between back and front camera"><span class="knob"></span></button>
-      <span class="prt rearlbl" style="left:79px;bottom:100px">REAR</span><span class="prt red frontlbl" style="left:118px;bottom:100px">FRONT</span>
-      <span class="lbl" id="texLbl" style="left:24px;bottom:54px">TEX</span>
-      <div class="sock" id="texSock" style="left:87px;bottom:26px"><button class="key" id="texBtn" aria-label="Texture view" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="1.3"/><circle cx="12" cy="6" r="1"/><circle cx="17" cy="8" r="1.4"/><circle cx="8" cy="12" r="1"/><circle cx="13" cy="12.5" r="1.5"/><circle cx="18" cy="13" r="1"/><circle cx="6" cy="17" r="1.4"/><circle cx="11.5" cy="17.5" r="1"/><circle cx="16.5" cy="18" r="1.3"/></svg></button></div>
-      <span class="lbl vwlbl" style="left:24px;bottom:54px">VIEW</span>
-      <button class="vwin" id="vwin" aria-label="Open gallery"><span class="glass" id="vglass"></span></button>
-      <div class="dialring">
+      <span class="prt rearlbl">REAR</span><span class="prt frontlbl">FRONT</span>
+      <div class="zoom" id="zoom" role="slider" aria-label="Zoom" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" tabindex="0"><span class="zt">T</span><span class="zw">W</span><div class="zknob" id="zknob"></div></div>
+      <span class="lbl zlbl">ZOOM</span>
+      <div class="dialring" id="dial">
         <i class="tick" style="left:72.5px;top:11px"></i><i class="tick" style="left:72.5px;bottom:11px"></i><i class="tick" style="left:11px;top:72.5px"></i><i class="tick" style="right:11px;top:72.5px"></i>
+        <button class="dp up" data-d="up" aria-label="Exposure up"></button><button class="dp dn" data-d="dn" aria-label="Exposure down"></button>
+        <button class="dp lf" data-d="lf" aria-label="More texture"></button><button class="dp rt" data-d="rt" aria-label="More image"></button>
+        <span class="di up"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></svg><b>+</b></span>
+        <span class="di dn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/></svg><b>−</b></span>
+        <span class="di lf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="1.3"/><circle cx="12" cy="6" r="1"/><circle cx="17" cy="8" r="1.4"/><circle cx="8" cy="12" r="1"/><circle cx="13" cy="12.5" r="1.5"/><circle cx="18" cy="13" r="1"/><circle cx="6" cy="17" r="1.4"/><circle cx="11.5" cy="17.5" r="1"/><circle cx="16.5" cy="18" r="1.3"/></svg></span>
+        <span class="di rt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-5-5-8 8"/></svg></span>
         <button class="key big" id="shutter" aria-label="Take photo"><span>SNAP</span></button>
       </div>
-      <span class="prt" style="right:135px;bottom:219px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
-      <span class="prt red" style="right:43px;bottom:126px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg></span>
-      <span class="prt" style="right:135px;bottom:33px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M9 3h6"/></svg></span>
-      <span class="prt" style="right:223px;bottom:126px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-6-6-6-9a6 6 0 0 1 12 0c0 3-2 6-6 9z"/><path d="M12 12V7"/></svg></span>
-      <div class="dots" style="right:27px;bottom:31px" aria-hidden="true"><i style="left:0px;top:10px"></i><i style="left:10px;top:4px"></i><i style="left:20px;top:0px"></i><i style="left:10px;top:16px"></i><i style="left:20px;top:10px"></i><i style="left:30px;top:4px"></i><i style="left:20px;top:22px"></i><i style="left:30px;top:16px"></i><i style="left:40px;top:10px"></i><i style="left:30px;top:28px"></i></div>
+      <span class="lbl flbl">FLASH</span>
+      <div class="sock fsock"><button class="key" id="flashBtn" aria-label="Flash" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg></button></div>
+      <span class="lbl llbl">LOAD</span>
+      <div class="sock lsock"><button class="key" id="loadBtn" aria-label="Load a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4"/><path d="M5 15v3a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-3"/></svg></button></div>
+      <button class="vwin" id="vwin" aria-label="Open gallery"><span class="glass" id="vglass"></span></button>
     </div>
     <div class="strip" id="strip"></div>
   </section>
@@ -967,14 +996,51 @@ async function startCam() {
   lcdMsg('Warming up…');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1440 }, height: { ideal: 1920 } }, audio: false });
-    video.srcObject = stream; video.hidden = false; $('led').classList.add('on'); $('focus').hidden = false; $('still').style.opacity = 0; await video.play().catch(() => {}); lcdMsg('');
+    video.srcObject = stream; video.hidden = false; $('led').classList.add('on'); $('focus').hidden = false; $('still').style.opacity = 0; await video.play().catch(() => {}); lcdMsg(''); camCaps();
   } catch (e) { stream = null; lcdMsg(e?.name === 'NotAllowedError' ? 'Camera blocked. Allow it, or press LOAD to pick a photo.' : 'No camera here. Press LOAD to pick a photo.'); }
 }
 function stopCam() { $('led').classList.remove('on'); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.hidden = true; $('focus').hidden = true; $('still').style.opacity = 1; }
 $('startBtn').addEventListener('click', startCam);
 $('flipBtn').addEventListener('click', () => { facing = facing === 'environment' ? 'user' : 'environment'; $('flipBtn').classList.toggle('front', facing === 'user'); stopCam(); startCam(); });
-// texture view: strip the colour and lift the surface detail. Pure CSS filter on the live feed, so it costs nothing extra.
-$('texBtn').addEventListener('click', () => { const on = !$('lcd').classList.contains('texmode'); $('lcd').classList.toggle('texmode', on); $('texBtn').setAttribute('aria-pressed', String(on)); $('texBtn').classList.toggle('on', on); });
+/* ---- camera controls: zoom lever, exposure (dial up/down), texture ↔ image (dial left/right), flash ---- */
+const cam = { zoom: 1, ev: 0, tex: 0, flash: false, nativeZoom: false, torch: false };
+let osdT = 0;
+function osd(t) { const o = $('osd'); o.textContent = t; o.classList.add('on'); clearTimeout(osdT); osdT = setTimeout(() => o.classList.remove('on'), 900); }
+function applyView() {
+  const t = cam.tex, flt = `brightness(${(2 ** (cam.ev * .5)).toFixed(3)}) grayscale(${t}) contrast(${(1 + .75 * t).toFixed(3)}) brightness(${(1 + .08 * t).toFixed(3)})`;
+  video.style.filter = flt; $('still').style.filter = flt;
+  video.style.transform = cam.nativeZoom || cam.zoom === 1 ? '' : `scale(${cam.zoom})`;
+  $('flags').textContent = (cam.flash ? 'ϟ ' : '') + (t ? `TEX ${Math.round(t * 100)}% ` : '') + (cam.ev ? `EV${cam.ev > 0 ? '+' : ''}${cam.ev.toFixed(1)} ` : '');
+}
+function setZoom(z, quiet) {
+  z = Math.max(1, Math.min(4, z)); const step = Math.round(z * 2) !== Math.round(cam.zoom * 2); cam.zoom = z;
+  const zr = $('zoom'), k = $('zknob'); k.style.top = (4 + (zr.clientHeight - 8 - k.offsetHeight) * (1 - (z - 1) / 3)) + 'px'; zr.setAttribute('aria-valuenow', z.toFixed(1));
+  const tr = stream && stream.getVideoTracks()[0];
+  if (cam.nativeZoom && tr) { const c = tr.getCapabilities(); tr.applyConstraints({ advanced: [{ zoom: c.zoom.min + (c.zoom.max - c.zoom.min) * (z - 1) / 3 }] }).catch(() => {}); }
+  applyView(); if (!quiet) { osd(`ZOOM ${z.toFixed(1)}×`); if (step) SFX.tick(); }
+}
+{ // zoom lever: drag up for tele, down for wide
+  const zr = $('zoom'); let on = false;
+  const at = y => { const r = zr.getBoundingClientRect(), k = $('zknob').offsetHeight * scale; setZoom(1 + 3 * (1 - Math.max(0, Math.min(1, (y - r.top - k / 2) / (r.height - k))))); };
+  zr.addEventListener('pointerdown', e => { on = true; zr.setPointerCapture(e.pointerId); SFX.slide(); at(e.clientY); });
+  zr.addEventListener('pointermove', e => { if (on) at(e.clientY); });
+  zr.addEventListener('pointerup', () => on = false); zr.addEventListener('pointercancel', () => on = false);
+  zr.addEventListener('keydown', e => { if (e.key === 'ArrowUp') setZoom(cam.zoom + .5); if (e.key === 'ArrowDown') setZoom(cam.zoom - .5); });
+}
+// dial: the ring tips toward the side you press, like a real four-way pad
+$('dial').addEventListener('click', e => {
+  const b = e.target.closest('.dp'); if (!b) return; e.stopPropagation(); SFX.key();
+  const d = b.dataset.d, tilt = { up: 'rotateX(8deg)', dn: 'rotateX(-8deg)', lf: 'rotateY(-8deg)', rt: 'rotateY(8deg)' }[d];
+  $('dial').style.transform = `perspective(400px) ${tilt}`; setTimeout(() => $('dial').style.transform = '', 130);
+  if (d === 'up' || d === 'dn') { cam.ev = Math.max(-2, Math.min(2, cam.ev + (d === 'up' ? .5 : -.5))); osd(`EXPOSURE ${cam.ev > 0 ? '+' : ''}${cam.ev.toFixed(1)}`); }
+  else { cam.tex = Math.max(0, Math.min(1, cam.tex + (d === 'lf' ? .25 : -.25))); osd(cam.tex === 1 ? 'PURE TEXTURE' : cam.tex === 0 ? 'FULL IMAGE' : `TEXTURE ${Math.round(cam.tex * 100)}%`); }
+  applyView();
+});
+$('flashBtn').addEventListener('click', () => { cam.flash = !cam.flash; $('flashBtn').classList.toggle('on', cam.flash); $('flashBtn').setAttribute('aria-pressed', String(cam.flash)); osd(cam.flash ? 'FLASH ON' : 'FLASH OFF'); applyView(); });
+function camCaps() { // use the camera's own zoom / torch where the browser exposes them
+  const tr = stream && stream.getVideoTracks()[0], c = tr && tr.getCapabilities ? tr.getCapabilities() : {};
+  cam.nativeZoom = !!(c.zoom && c.zoom.max > c.zoom.min); cam.torch = !!c.torch; setZoom(cam.zoom, true);
+}
 $('loadBtn').addEventListener('click', () => $('file').click());
 $('shutter').addEventListener('click', snap);
 function tick() {
@@ -988,10 +1054,11 @@ function where() {
   return new Promise(res => { if (!navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(p => res(dms(p.coords.latitude, 'N', 'S') + ', ' + dms(p.coords.longitude, 'E', 'W')), () => res(null), { timeout: 5000, maximumAge: 120000 }); });
 }
-function frameToUrl(src, sw, sh) {
+function frameToUrl(src, sw, sh, z = 1, ev = 0) {
   const c = document.createElement('canvas'); c.width = PW * 1.5; c.height = PH * 1.5; const ar = c.width / c.height;
-  let w = sw, h = sw / ar; if (h > sh) { h = sh; w = sh * ar; }
-  c.getContext('2d').drawImage(src, (sw - w) / 2, (sh - h) / 2, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85);
+  let w = sw, h = sw / ar; if (h > sh) { h = sh; w = sh * ar; } w /= z; h /= z;
+  const g = c.getContext('2d'); if (ev) g.filter = `brightness(${2 ** (ev * .5)})`;
+  g.drawImage(src, (sw - w) / 2, (sh - h) / 2, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85);
 }
 let capN = 0;
 async function addCapture(url) {
@@ -1006,8 +1073,14 @@ async function snap() {
   { const t = document.createElement('canvas'); t.width = t.height = 16; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, 16, 16);
     const d = g.getImageData(0, 0, 16, 16).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
     if (sum / (16 * 16 * 3) < 6) { toast('Camera isn’t ready yet. Try again in a second.'); return; } }
+  const tr = stream.getVideoTracks()[0];
+  if (cam.flash) {                                                  // torch where supported, otherwise a bright screen flash
+    if (cam.torch) { await tr.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {}); await new Promise(r => setTimeout(r, 260)); }
+    else { let sf = document.querySelector('.scrflash'); if (!sf) { sf = document.createElement('div'); sf.className = 'scrflash'; $('app').appendChild(sf); } sf.classList.add('on'); await new Promise(r => setTimeout(r, 220)); }
+  }
   const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  const lcdR = $('lcd').getBoundingClientRect(), url = frameToUrl(video, video.videoWidth, video.videoHeight);
+  const lcdR = $('lcd').getBoundingClientRect(), url = frameToUrl(video, video.videoWidth, video.videoHeight, cam.nativeZoom ? 1 : cam.zoom, cam.ev);
+  if (cam.flash) { if (cam.torch) tr.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); else document.querySelector('.scrflash')?.classList.remove('on'); }
   await addCapture(url);
   flyToStrip(url, lcdR);
 }
@@ -1232,12 +1305,13 @@ const SFX = (() => {
     o.connect(gn).connect(c.destination); o.start(t); o.stop(t + d + .01); };
   return {
     key() { const c = ac(); if (!c) return; const t = c.currentTime; tick(c, t, { f: 3400, g: .1, d: .014 }); thump(c, t, 180, .035, .03); tick(c, t + .055, { f: 2300, g: .06, d: .016 }); },
+    tick() { const c = ac(); if (!c) return; tick(c, c.currentTime, { f: 3800, g: .05, d: .008 }); },
     slide() { const c = ac(); if (!c) return; const t = c.currentTime; tick(c, t, { f: 1300, q: .6, g: .08, d: .06 }); tick(c, t + .065, { f: 3000, g: .1, d: .012 }); },
     shutter() { const c = ac(); if (!c) return; const t = c.currentTime; tick(c, t, { f: 2800, g: .07, d: .025 }); thump(c, t, 120, .045, .06);
       tick(c, t + .085, { f: 1600, q: .8, g: .05, d: .05 }); thump(c, t + .085, 95, .03, .07); },
   };
 })();
-for (const id of ['loadBtn', 'texBtn']) $(id).addEventListener('pointerdown', () => SFX.key());
+for (const id of ['loadBtn', 'flashBtn']) $(id).addEventListener('pointerdown', () => SFX.key());
 $('flipBtn').addEventListener('pointerdown', () => SFX.slide());
 $('shutter').addEventListener('pointerdown', () => SFX.shutter());
 
