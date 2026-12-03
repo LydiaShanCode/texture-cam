@@ -165,6 +165,8 @@ body.full #app{border-radius:0}
   box-shadow:calc(var(--lx,0) * -0.75px) calc(0.95px + var(--ly,0) * 0.55px) 0 #c4c4c0,calc(var(--lx,0) * -1.50px) calc(1.90px + var(--ly,0) * 1.10px) 0 #bdbdb9,calc(var(--lx,0) * -2.25px) calc(2.85px + var(--ly,0) * 1.65px) 0 #b6b6b2,calc(var(--lx,0) * -3.00px) calc(3.80px + var(--ly,0) * 2.20px) 0 #afafab,calc(var(--lx,0) * -3.75px) calc(4.75px + var(--ly,0) * 2.75px) 0 #a8a8a4,calc(var(--lx,0) * -4.50px) calc(5.70px + var(--ly,0) * 3.30px) 0 #a1a19d,calc(var(--lx,0) * -5.25px) calc(6.65px + var(--ly,0) * 3.85px) 0 #9a9a96,calc(var(--lx,0) * -6.00px) calc(7.60px + var(--ly,0) * 4.40px) 0 #93938f,calc(var(--lx,0) * -6.75px) calc(8.55px + var(--ly,0) * 4.95px) 0 #8c8c88,calc(var(--lx,0) * -7.50px) calc(9.50px + var(--ly,0) * 5.50px) 0 #858581,calc(var(--lx,0) * -8.25px) calc(10.45px + var(--ly,0) * 6.05px) 0 #7e7e7a,calc(var(--lx,0) * -9.00px) calc(11.40px + var(--ly,0) * 6.60px) 0 #777773,calc(var(--lx,0) * -9.75px) calc(12.35px + var(--ly,0) * 7.15px) 0 #70706c,calc(var(--lx,0) * -10.50px) calc(13.30px + var(--ly,0) * 7.70px) 0 #696965,calc(var(--lx,0) * -14px) calc(34px + var(--ly,0) * 10px) 44px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.2)}
 .cam3d .body::before,.cam3d .body::after{display:block}
 .cam3d .frame{top:16px}
+/* shorter body: the screen is a 3:4 portrait window, the camera centred with grey above and below */
+.cam3d .body{--camh:calc((var(--W,430px) - 72px) * 4 / 3 + 285px);top:max(calc(20px + var(--safe-t,0px)),calc((100% - var(--camh)) / 2));bottom:max(calc(20px + env(safe-area-inset-bottom)),calc((100% - var(--camh)) / 2))}
 
 .full .strip{display:none}
 .lcd .startbtn{position:absolute;inset:0;z-index:3}
