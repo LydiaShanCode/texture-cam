@@ -9,8 +9,9 @@ A little camera that collects textures from wherever you are. One static page, n
 | `/` | Camera with a curved film-roll strip underneath, plus the texture gallery |
 | `/camera` | Full-screen camera, edge to edge; a VIEW window opens the gallery |
 | `/3d` | The camera as a solid 3D object on grey that turns with the phone's tilt |
+| `/lab` | Sandbox: each photo in a row with every texture the camera makes from it, plus sliders for the texture settings |
 
-`/camera` and `/3d` forward to `/?camera` and `/?cam3d`; all three run the same `index.html`.
+`/camera` and `/3d` forward to `/?camera` and `/?cam3d`; all three run the same `index.html`. The texture code lives in `engine.js`, shared by `index.html` and `lab.html`.
 
 ## Run locally
 

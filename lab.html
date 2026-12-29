@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d1d1d1">
+<title>Texture Lab · sandbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap" rel="stylesheet">
+<style>
+/* Sandbox for the texture engine: every photo in one row, the original first, then everything the app makes from it.
+   Same fog-grey ground as the camera; Newsreader for names, Geist for the small labels. */
+:root{--fog:#d1d1d1;--ink:#1d1d1b;--muted:#6f6f6b;--card:#e6e6e3;--line:rgba(0,0,0,.1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:13px/1.4 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 10px}
+h1{font:700 28px/1 Newsreader,Georgia,serif;margin:0 0 4px}
+.sub{color:var(--muted);max-width:640px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button,.btn{font:500 13px Geist,sans-serif;border:0;border-radius:999px;padding:9px 15px;background:var(--ink);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+button:active{transform:scale(.97)}
+.controls{position:sticky;top:0;z-index:5;background:rgba(209,209,209,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:10px 18px;display:flex;gap:14px 20px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:2px;min-width:132px}
+.ctl label{font:600 9.5px/1 Geist,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.ctl label b{font-weight:500;letter-spacing:0;color:var(--ink)}
+.ctl input[type=range]{width:100%;accent-color:#3d3d3a}
+.ctl input[type=color]{width:44px;height:26px;border:0;padding:0;background:none}
+.reset{font-size:12px;padding:6px 12px}
+.status{color:var(--muted);font-size:12px;margin-left:auto}
+main{padding:8px 0 60px}
+.empty{margin:40px 18px;padding:40px 20px;border:1.5px dashed rgba(0,0,0,.25);border-radius:18px;text-align:center;color:var(--muted)}
+.row{margin:14px 0 22px}
+.rowhead{display:flex;align-items:baseline;gap:10px;padding:0 18px 8px}
+.rowhead h2{font:400 19px/1.1 Newsreader,Georgia,serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowhead .meta{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.rowhead .x{margin-left:auto;background:none;color:var(--muted);padding:4px 8px;font-size:12px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:0 18px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.panel{flex:none;scroll-snap-align:start;width:156px}
+.panel .pic{width:156px;height:208px;border-radius:10px;background:var(--card) center/cover no-repeat;overflow:hidden;position:relative;cursor:zoom-in;box-shadow:0 1px 0 rgba(255,255,255,.6),0 6px 14px -8px rgba(0,0,0,.35)}
+.panel.sq .pic{height:156px}
+.panel canvas,.panel img{width:100%;height:100%;object-fit:cover;display:block}
+.panel .pic.wait::after{content:"working…";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:11px}
+.panel .lbl{font:600 9.5px/1 Geist,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+.panel .note{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.3}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+/* full-size view: hold the picture (or the button) to see the original in its place */
+.lb{position:fixed;inset:0;z-index:20;background:#141413;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.lb.on{display:flex}
+.lb .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.lb canvas,.lb img{max-width:100%;max-height:100%;border-radius:8px;image-rendering:auto;-webkit-touch-callout:none}
+.lb .bar{display:flex;gap:10px;align-items:center;color:#ddd;margin-top:12px;font-size:12px;flex-wrap:wrap;justify-content:center}
+.lb .bar button{background:#f2f2ef;color:#111}
+.lb .bar button.ghost{background:transparent;color:#eee;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+@media (max-width:700px){.controls{position:static}.ctl{min-width:calc(50% - 10px)}}   /* phones: the sliders scroll away instead of covering a third of the screen */
+.drop{position:fixed;inset:10px;border:2px dashed #3d3d3a;border-radius:20px;z-index:30;display:none;place-items:center;background:rgba(209,209,209,.85);font:400 24px Newsreader,serif}
+body.dragging .drop{display:grid}
+</style>
+</head>
+<body>
+<header>
+  <h1>Texture lab</h1>
+  <div class="sub">Each photo gets one row: the original first, then everything the camera makes from it. Tap a picture to see it big, and hold it to compare with the photo. The sliders change the texture settings for every row.</div>
+  <div class="btns">
+    <label class="btn" for="pick">Add photos</label><input id="pick" type="file" accept="image/*" multiple hidden>
+    <button class="ghost" id="clear">Remove added photos</button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="ctl"><label>Detail size <b id="v-detail"></b></label><input id="detail" type="range" min="3" max="40" step="1"></div>
+  <div class="ctl"><label>Relief contrast <b id="v-contrast"></b></label><input id="contrast" type="range" min=".3" max="2.5" step=".05"></div>
+  <div class="ctl"><label>Tile patch size <b id="v-patch"></b></label><input id="patch" type="range" min=".15" max=".95" step=".05"></div>
+  <div class="ctl"><label>Patch spacing <b id="v-step"></b></label><input id="step" type="range" min=".15" max=".8" step=".05"></div>
+  <div class="ctl"><label>Card colour</label><input id="tint" type="color"></div>
+  <button class="ghost reset" id="reset">Reset to the app's settings</button>
+  <span class="status" id="status"></span>
+</div>
+
+<main id="rows"></main>
+
+<div class="lb" id="lb">
+  <div class="stage" id="stage"></div>
+  <div class="bar"><span id="lbName"></span><button id="lbHold">Hold for original</button><button class="ghost" id="lbSave">Save PNG</button><button class="ghost" id="lbClose">Close</button></div>
+</div>
+<div class="drop">Drop photos to add them</div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const tick = () => new Promise(r => setTimeout(r, 0));             // let the page breathe between heavy steps
+
+/* ---------- settings: the app's own values are the defaults ---------- */
+const DEFAULTS = { detail: 12, contrast: 1, patch: .6, step: .3, tint: '#d9a08b' };
+const SKEY = 'texture-lab.sandbox.settings.v1';
+let set = { ...DEFAULTS }; try { Object.assign(set, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch {}
+const FMT = { detail: v => v + ' px', contrast: v => (+v).toFixed(2) + '×', patch: v => Math.round(v * 100) + '%', step: v => Math.round(v * 100) + '%' };
+function showSettings() {
+  for (const k of Object.keys(FMT)) { $(k).value = set[k]; $('v-' + k).textContent = FMT[k](set[k]); }
+  $('tint').value = set.tint;
+}
+showSettings();
+let rerunT;
+for (const k of [...Object.keys(FMT), 'tint']) {
+  $(k).addEventListener('input', () => { set[k] = k === 'tint' ? $(k).value : +$(k).value; if (FMT[k]) $('v-' + k).textContent = FMT[k](set[k]); });
+  $(k).addEventListener('change', () => { try { localStorage.setItem(SKEY, JSON.stringify(set)); } catch {} clearTimeout(rerunT); rerunT = setTimeout(renderAll, 150); });
+}
+$('reset').onclick = () => { set = { ...DEFAULTS }; try { localStorage.removeItem(SKEY); } catch {} showSettings(); renderAll(); };
+
+/* ---------- photos: ones you add here (kept in this browser) + captures from the camera ---------- */
+const dbp = new Promise((res, rej) => { const r = indexedDB.open('texture-lab-sandbox', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const tx = async (mode, fn) => { const db = await dbp; return new Promise((res, rej) => { const t = db.transaction('photos', mode), s = t.objectStore('photos'), q = fn(s); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+const dbAll = () => tx('readonly', s => s.getAll()), dbPut = v => tx('readwrite', s => s.put(v)), dbDel = id => tx('readwrite', s => s.delete(id)), dbClear = () => tx('readwrite', s => s.clear());
+
+// big phone photos are shrunk to 1600px on the long side before saving: plenty for every texture, and quick to process
+async function shrink(file) {
+  const img = await loadImg(URL.createObjectURL(file)), w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+}
+async function addFiles(files) {
+  const list = [...files].filter(f => f.type.startsWith('image/')); if (!list.length) return;
+  for (const [i, f] of list.entries()) { status(`Adding ${i + 1} of ${list.length}…`); await dbPut({ id: 'u' + Date.now() + '-' + i, name: f.name.replace(/\.[^.]+$/, ''), blob: await shrink(f), added: Date.now() }); }
+  status(''); await load();
+}
+$('pick').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('clear').onclick = async () => { if (confirm('Remove every photo added here? Camera captures stay.')) { await dbClear(); load(); } };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragging'); addFiles(e.dataTransfer.files); });
+
+let photos = [];
+async function load() {
+  const mine = (await dbAll().catch(() => [])).sort((a, b) => b.added - a.added).map(p => ({ id: p.id, name: p.name, url: URL.createObjectURL(p.blob), from: 'added' }));
+  let cam = []; try { cam = (JSON.parse(localStorage.getItem('texture-lab.roll.v1') || '[]') || []).filter(x => x && x.url).map(x => ({ id: x.id, name: x.name || 'capture', url: x.url, from: 'camera', date: x.date })); } catch {}
+  photos.forEach(p => p.from === 'added' && URL.revokeObjectURL(p.url));
+  photos = [...mine, ...cam];
+  buildRows(); renderAll();
+}
+
+/* ---------- the panels in each row ---------- */
+// sq: square panel (tiles); make(): returns { cv, note } using the shared engine
+const PANELS = [
+  { key: 'orig', lbl: 'Original' },
+  { key: 'card', lbl: 'Card · your colour' },
+  { key: 'cardOwn', lbl: 'Card · photo colour' },
+  { key: 'tile', lbl: 'Seamless tile', sq: 1 },
+  { key: 'rep', lbl: 'Tile repeated 3×3', sq: 1 },
+  { key: 'tileOwn', lbl: 'Tile · photo colour', sq: 1 },
+  { key: 'relief', lbl: 'Relief', sq: 1 },
+  { key: 'height', lbl: 'Height map', sq: 1 },
+  { key: 'normal', lbl: 'Normal map', sq: 1 },
+];
+const NOTES = {
+  orig: 'As shot (centre crop shown)', card: 'Light and dark of the whole photo, laid on the card colour', cardOwn: 'Same, on the photo’s own average colour',
+  tile: 'Repeats seamlessly; built from many overlapping patches', rep: 'Look for seams and repeating marks', tileOwn: 'The tile on the photo’s own colour',
+  relief: 'Lit bumps on the photo’s colours (square from the centre)', height: 'Light = raised, dark = sunk', normal: 'Surface direction, for 3D tools',
+};
+function buildRows() {
+  const root = $('rows'); root.textContent = '';
+  if (!photos.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No photos yet. Tap “Add photos” or drop some here. Photos you take with the camera show up here too.'; root.append(e); return; }
+  for (const p of photos) {
+    const row = document.createElement('section'); row.className = 'row'; p.row = row; p.cells = {};
+    const head = document.createElement('div'); head.className = 'rowhead';
+    const h = document.createElement('h2'); h.textContent = p.name;
+    const meta = document.createElement('span'); meta.className = 'meta'; p.metaEl = meta;
+    head.append(h, meta);
+    if (p.from === 'added') { const x = document.createElement('button'); x.className = 'x'; x.textContent = 'Remove'; x.onclick = async () => { await dbDel(p.id); load(); }; head.append(x); }
+    const strip = document.createElement('div'); strip.className = 'strip';
+    for (const d of PANELS) {
+      const el = document.createElement('div'); el.className = 'panel' + (d.sq ? ' sq' : '');
+      const pic = document.createElement('div'); pic.className = 'pic wait';
+      const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = d.lbl;
+      const note = document.createElement('div'); note.className = 'note'; note.textContent = NOTES[d.key];
+      el.append(pic, lbl, note); strip.append(el); p.cells[d.key] = { pic, note };
+      pic.addEventListener('click', () => p.out?.[d.key] && openLB(p, d));
+    }
+    row.append(head, strip); root.append(row);
+  }
+}
+
+/* ---------- making the textures (same functions the camera uses, from engine.js) ---------- */
+const CW = 540, CH = 720, T = 512;                                 // card 3:4 and tile size for the sandbox
+const solidAt = (hex, w, h) => { const [r, g, b] = hex2rgb(hex), o = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { o[i * 4] = r; o[i * 4 + 1] = g; o[i * 4 + 2] = b; o[i * 4 + 3] = 255; } return o; };
+function avgHex(img) {                                             // the photo's average colour
+  const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 24, 24);
+  const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4;
+  return '#' + [r, gg, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+}
+const fromPixels = (px, w, h) => toCanvas(px, w, h);
+function repeated(tile, n = 3) { const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'); const s = T / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) g.drawImage(tile, x * s, y * s, s, s); return c; }
+function origCrop(img) { const c = document.createElement('canvas'); c.width = CW; c.height = CH; c.getContext('2d').putImageData(new ImageData(coverDraw(img, CW, CH), CW, CH), 0, 0); return c; }
+
+let job = 0;
+async function renderAll() {
+  const my = ++job; let done = 0;
+  for (const p of photos) for (const k in p.cells) { p.cells[k].pic.classList.add('wait'); }
+  for (const p of photos) {
+    if (my !== job) return;
+    status(`Making textures… ${done + 1} of ${photos.length}`);
+    try { await renderOne(p, my); } catch (e) { console.error(e); p.metaEl.textContent = 'Couldn’t read this photo'; }
+    done++;
+  }
+  if (my === job) status(photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}` : '');
+}
+async function renderOne(p, my) {
+  const img = await loadImg(p.url), own = avgHex(img), t0 = performance.now();
+  p.img = img; p.out = {};
+  p.metaEl.innerHTML = ''; const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = own;
+  p.metaEl.append(`${img.naturalWidth}×${img.naturalHeight} · ${p.from === 'camera' ? 'from the camera' : 'added here'} · `, sw, own);
+  const put = (k, cv) => { if (my !== job) return; p.out[k] = cv; const cell = p.cells[k]; cell.pic.textContent = ''; cell.pic.classList.remove('wait'); cell.pic.append(cv); };
+  put('orig', origCrop(img)); await tick();
+  const L = lumOf(coverDraw(img, CW, CH));
+  put('card', fromPixels(toneOnto(L, solidAt(set.tint, CW, CH)), CW, CH)); await tick();
+  put('cardOwn', fromPixels(toneOnto(L, solidAt(own, CW, CH)), CW, CH)); await tick();
+  const tileL = await organicTile({ id: p.id, url: p.url }, T, { patch: set.patch, step: set.step }); if (my !== job) return;
+  const tile = greyCanvas(tileL, T, T);
+  put('tile', tile); put('rep', repeated(tile)); put('tileOwn', fromPixels(toneOnto(tileL, solidAt(own, T, T)), T, T)); await tick();
+  const ex = extractFrom(img, set.detail, set.contrast); if (my !== job) return;
+  put('relief', toCanvas(relief(ex.albedo, ex.height, .24, 3))); put('height', heightCanvas(ex.height)); put('normal', normalCanvas(ex.height));
+  p.cells.relief.note.textContent = NOTES.relief + ` · ${Math.round(performance.now() - t0)} ms for this row`;
+}
+
+/* ---------- full-size view ---------- */
+let lbP = null, lbD = null;
+function show(cv) { const st = $('stage'); st.textContent = ''; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); st.append(c); }
+function openLB(p, d) { lbP = p; lbD = d; show(p.out[d.key]); $('lbName').textContent = `${p.name} · ${d.lbl}`; $('lb').classList.add('on'); }
+const showOrig = on => { if (!lbP) return; if (on) { const o = lbP.img, c = document.createElement('canvas'); c.width = o.naturalWidth; c.height = o.naturalHeight; c.getContext('2d').drawImage(o, 0, 0); show(c); } else show(lbP.out[lbD.key]); };
+for (const el of [$('stage'), $('lbHold')]) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); showOrig(true); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(ev, () => showOrig(false));
+}
+$('lbClose').onclick = () => { $('lb').classList.remove('on'); lbP = null; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('lbClose').onclick(); });
+$('lbSave').onclick = () => { if (!lbP) return; lbP.out[lbD.key].toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${lbP.name}-${lbD.key}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); };
+
+function status(t) { $('status').textContent = t; }
+load();
+}
+</script>
+</body>
+</html>
